@@ -238,36 +238,49 @@ tag(op["GND"], 240, "GND", C["GND"], "down", 48)
 wire([cr["9"], (op["SCK"], cr["9"][1]), (op["SCK"], 240)], C["scl"])
 wire([cr["8"], (op["SDA"], cr["8"][1]), (op["SDA"], 240)], C["sda"])
 
-# Encoder 1 (wired directly)
-E1 = {"GND": 870, "+": 900, "SW": 930, "DT": 960, "CLK": 990}
-EY = 790
-rect(850, EY, 160, 95, C["mod"])
-add(f'<circle cx="930" cy="{EY + 52}" r="20" fill="#888" stroke="#444" stroke-width="2"/>')
-add(f'<circle cx="930" cy="{EY + 52}" r="7" fill="#ccc"/>')
-text(1018, EY + 40, "ENCODER 1", 13, weight="bold")
-text(1018, EY + 56, "temp / mode", 11, color="#555")
-for n, x in E1.items():
-    mod_pin(x, EY, n, "below" if False else "above")
-tag(E1["GND"], EY, "GND", C["GND"], "up", 40)
-tag(E1["+"], EY, "3V3 (C)", C["3V3C"], "up", 70)
-wire([cl["0"], (E1["CLK"], cl["0"][1]), (E1["CLK"], EY)], C["enc"])
-wire([cl["1"], (E1["DT"], cl["1"][1]), (E1["DT"], EY)], "#1a7a1a")
-wire([cl["3"], (E1["SW"], cl["3"][1]), (E1["SW"], EY)], "#5cbf5c")
+# Bare EC11-type encoders, seen from the top. Pins A, C, B on one side
+# (C = common, to GND), and the two push-switch pins on the opposite side.
+# No resistors needed: the Controller uses its internal pull-ups.
+EY, EH = 790, 95
 
-# Encoder 2 (by tags)
-E2 = {"GND": 1300, "+": 1340, "SW": 1380, "DT": 1420, "CLK": 1460}
-rect(1280, EY, 200, 95, C["mod"])
-add(f'<circle cx="1380" cy="{EY + 52}" r="20" fill="#888" stroke="#444" stroke-width="2"/>')
-add(f'<circle cx="1380" cy="{EY + 52}" r="7" fill="#ccc"/>')
-text(1410, EY + 52, "ENCODER 2", 13, weight="bold")
-text(1410, EY + 68, "hum / menu", 11, color="#555")
-for n, x in E2.items():
-    mod_pin(x, EY, n, "above")
-tag(E2["GND"], EY, "GND", C["GND"], "up", 30)
-tag(E2["+"], EY, "3V3 (C)", C["3V3C"], "up", 56)
-for n, g, ln in (("SW", "G10", 30), ("DT", "G5", 56), ("CLK", "G4", 82)):
-    tag(E2[n], EY, g, C["enc"], "up", ln)
-text(850, EY + 112, "Bare EC11 encoder: A = CLK, B = DT, middle pin C = GND; one switch pin = SW, other = GND.",
+
+def encoder(x0, w, name, role, pins_top, pins_bottom, knob_x):
+    rect(x0, EY, w, EH, C["mod"])
+    add(f'<rect x="{knob_x - 26}" y="{EY + 22}" width="52" height="52" rx="4" fill="#d0d0d0" stroke="#666"/>')
+    add(f'<circle cx="{knob_x}" cy="{EY + 48}" r="19" fill="#888" stroke="#444" stroke-width="2"/>')
+    add(f'<circle cx="{knob_x}" cy="{EY + 48}" r="7" fill="#ccc"/>')
+    text(knob_x + 40, EY + 44, name, 13, weight="bold")
+    text(knob_x + 40, EY + 60, role, 11, color="#555")
+    text(knob_x + 40, EY + 74, "(bare EC11, top view)", 10, color="#777", italic=True)
+    for n, x in pins_top.items():
+        mod_pin(x, EY, n, "right")
+    for n, x in pins_bottom.items():
+        mod_pin(x, EY + EH, n, "right")
+
+
+# Encoder 1: A and B wired straight to the Controller, switch via a wire under the encoder
+E1T = {"B": 900, "C": 930, "A": 960}
+E1B = {"S1": 912, "S2": 948}
+encoder(850, 170, "ENCODER 1", "temp / mode", E1T, E1B, 1050 - 120)
+tag(E1T["C"], EY, "GND", C["GND"], "up", 40)
+wire([cl["0"], (E1T["A"], cl["0"][1]), (E1T["A"], EY)], C["enc"])
+wire([cl["1"], (E1T["B"], cl["1"][1]), (E1T["B"], EY)], "#1a7a1a")
+wire([cl["3"], (840, cl["3"][1]), (840, EY + EH + 22), (E1B["S1"], EY + EH + 22), (E1B["S1"], EY + EH)], "#5cbf5c")
+tag(E1B["S2"], EY + EH, "GND", C["GND"], "down", 22)
+
+# Encoder 2: by tags
+E2T = {"B": 1330, "C": 1370, "A": 1410}
+E2B = {"S1": 1350, "S2": 1395}
+encoder(1290, 230, "ENCODER 2", "hum / menu", E2T, E2B, 1370)
+tag(E2T["C"], EY, "GND", C["GND"], "up", 30)
+tag(E2T["B"], EY, "G5", C["enc"], "up", 56)
+tag(E2T["A"], EY, "G4", C["enc"], "up", 82)
+tag(E2B["S1"], EY + EH, "G10", C["enc"], "down", 14)
+tag(E2B["S2"], EY + EH, "GND", C["GND"], "down", 14)
+
+text(850, EY + EH + 62, "Encoders: A = CLK, B = DT, C (middle pin) = GND. Push switch: one pin to the GPIO, the other to GND.",
+     11, color="#555")
+text(850, EY + EH + 77, "No resistors needed (internal pull-ups). Solder short wires to the pins: the lugs don't fit a breadboard.",
      11, color="#555")
 
 # ---------------------------------------------------------------------------

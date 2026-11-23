@@ -330,81 +330,86 @@
 <polyline points="1260,538 1460,538 1460,240" fill="none" stroke="#1f77b4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1260" cy="538" r="4" fill="#1f77b4"/>
 <circle cx="1460" cy="240" r="4" fill="#1f77b4"/>
-<rect x="850" y="790" width="160" height="95" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
-<circle cx="930" cy="842" r="20" fill="#888" stroke="#444" stroke-width="2"/>
-<circle cx="930" cy="842" r="7" fill="#ccc"/>
-<text x="1018" y="830" font-size="13" text-anchor="start" font-weight="bold" fill="#222222">ENCODER 1</text>
-<text x="1018" y="846" font-size="11" text-anchor="start" font-weight="normal" fill="#555">temp / mode</text>
-<circle cx="870" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="870" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">GND</text>
+<rect x="850" y="790" width="170" height="95" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
+<rect x="904" y="812" width="52" height="52" rx="4" fill="#d0d0d0" stroke="#666"/>
+<circle cx="930" cy="838" r="19" fill="#888" stroke="#444" stroke-width="2"/>
+<circle cx="930" cy="838" r="7" fill="#ccc"/>
+<text x="970" y="834" font-size="13" text-anchor="start" font-weight="bold" fill="#222222">ENCODER 1</text>
+<text x="970" y="850" font-size="11" text-anchor="start" font-weight="normal" fill="#555">temp / mode</text>
+<text x="970" y="864" font-size="10" text-anchor="start" font-weight="normal" fill="#777" font-style="italic">(bare EC11, top view)</text>
 <circle cx="900" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="900" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">+</text>
+<text x="910" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">B</text>
 <circle cx="930" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="930" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">SW</text>
+<text x="940" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">C</text>
 <circle cx="960" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="960" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">DT</text>
-<circle cx="990" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="990" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">CLK</text>
-<polyline points="870,790 870,750" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="870" cy="790" r="4" fill="#333333"/>
-<circle cx="870" cy="750" r="4" fill="#333333"/>
-<rect x="854" y="732" width="31" height="18" rx="9" fill="#333333"/>
-<text x="870.0" y="745.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
-<polyline points="900,790 900,720" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="900" cy="790" r="4" fill="#e8a33d"/>
-<circle cx="900" cy="720" r="4" fill="#e8a33d"/>
-<rect x="870" y="702" width="61" height="18" rx="9" fill="#e8a33d"/>
-<text x="900.0" y="715.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">3V3 (C)</text>
-<polyline points="1100,682 990,682 990,790" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="970" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">A</text>
+<circle cx="912" cy="885" r="5" fill="#ffd700" stroke="#333"/>
+<text x="922" y="889.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">S1</text>
+<circle cx="948" cy="885" r="5" fill="#ffd700" stroke="#333"/>
+<text x="958" y="889.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">S2</text>
+<polyline points="930,790 930,750" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="930" cy="790" r="4" fill="#333333"/>
+<circle cx="930" cy="750" r="4" fill="#333333"/>
+<rect x="914" y="732" width="31" height="18" rx="9" fill="#333333"/>
+<text x="930.0" y="745.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
+<polyline points="1100,682 960,682 960,790" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1100" cy="682" r="4" fill="#2ca02c"/>
-<circle cx="990" cy="790" r="4" fill="#2ca02c"/>
-<polyline points="1100,646 960,646 960,790" fill="none" stroke="#1a7a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="960" cy="790" r="4" fill="#2ca02c"/>
+<polyline points="1100,646 900,646 900,790" fill="none" stroke="#1a7a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1100" cy="646" r="4" fill="#1a7a1a"/>
-<circle cx="960" cy="790" r="4" fill="#1a7a1a"/>
-<polyline points="1100,574 930,574 930,790" fill="none" stroke="#5cbf5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="900" cy="790" r="4" fill="#1a7a1a"/>
+<polyline points="1100,574 840,574 840,907 912,907 912,885" fill="none" stroke="#5cbf5c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="1100" cy="574" r="4" fill="#5cbf5c"/>
-<circle cx="930" cy="790" r="4" fill="#5cbf5c"/>
-<rect x="1280" y="790" width="200" height="95" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
-<circle cx="1380" cy="842" r="20" fill="#888" stroke="#444" stroke-width="2"/>
-<circle cx="1380" cy="842" r="7" fill="#ccc"/>
-<text x="1410" y="842" font-size="13" text-anchor="start" font-weight="bold" fill="#222222">ENCODER 2</text>
-<text x="1410" y="858" font-size="11" text-anchor="start" font-weight="normal" fill="#555">hum / menu</text>
-<circle cx="1300" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="1300" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">GND</text>
-<circle cx="1340" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="1340" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">+</text>
-<circle cx="1380" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="1380" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">SW</text>
-<circle cx="1420" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="1420" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">DT</text>
-<circle cx="1460" cy="790" r="5" fill="#ffd700" stroke="#333"/>
-<text x="1460" y="780" font-size="12" text-anchor="middle" font-weight="bold" fill="#222222">CLK</text>
-<polyline points="1300,790 1300,760" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1300" cy="790" r="4" fill="#333333"/>
-<circle cx="1300" cy="760" r="4" fill="#333333"/>
-<rect x="1284" y="742" width="31" height="18" rx="9" fill="#333333"/>
-<text x="1300.0" y="755.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
-<polyline points="1340,790 1340,734" fill="none" stroke="#e8a33d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1340" cy="790" r="4" fill="#e8a33d"/>
-<circle cx="1340" cy="734" r="4" fill="#e8a33d"/>
-<rect x="1310" y="716" width="61" height="18" rx="9" fill="#e8a33d"/>
-<text x="1340.0" y="729.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">3V3 (C)</text>
-<polyline points="1380,790 1380,760" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1380" cy="790" r="4" fill="#2ca02c"/>
-<circle cx="1380" cy="760" r="4" fill="#2ca02c"/>
-<rect x="1364" y="742" width="31" height="18" rx="9" fill="#2ca02c"/>
-<text x="1380.0" y="755.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G10</text>
-<polyline points="1420,790 1420,734" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1420" cy="790" r="4" fill="#2ca02c"/>
-<circle cx="1420" cy="734" r="4" fill="#2ca02c"/>
-<rect x="1408" y="716" width="24" height="18" rx="9" fill="#2ca02c"/>
-<text x="1420.0" y="729.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G5</text>
-<polyline points="1460,790 1460,708" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1460" cy="790" r="4" fill="#2ca02c"/>
-<circle cx="1460" cy="708" r="4" fill="#2ca02c"/>
-<rect x="1448" y="690" width="24" height="18" rx="9" fill="#2ca02c"/>
-<text x="1460.0" y="703.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G4</text>
-<text x="850" y="902" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Bare EC11 encoder: A = CLK, B = DT, middle pin C = GND; one switch pin = SW, other = GND.</text>
+<circle cx="912" cy="885" r="4" fill="#5cbf5c"/>
+<polyline points="948,885 948,907" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="948" cy="885" r="4" fill="#333333"/>
+<circle cx="948" cy="907" r="4" fill="#333333"/>
+<rect x="932" y="907" width="31" height="18" rx="9" fill="#333333"/>
+<text x="948.0" y="920.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
+<rect x="1290" y="790" width="230" height="95" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="1.5"/>
+<rect x="1344" y="812" width="52" height="52" rx="4" fill="#d0d0d0" stroke="#666"/>
+<circle cx="1370" cy="838" r="19" fill="#888" stroke="#444" stroke-width="2"/>
+<circle cx="1370" cy="838" r="7" fill="#ccc"/>
+<text x="1410" y="834" font-size="13" text-anchor="start" font-weight="bold" fill="#222222">ENCODER 2</text>
+<text x="1410" y="850" font-size="11" text-anchor="start" font-weight="normal" fill="#555">hum / menu</text>
+<text x="1410" y="864" font-size="10" text-anchor="start" font-weight="normal" fill="#777" font-style="italic">(bare EC11, top view)</text>
+<circle cx="1330" cy="790" r="5" fill="#ffd700" stroke="#333"/>
+<text x="1340" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">B</text>
+<circle cx="1370" cy="790" r="5" fill="#ffd700" stroke="#333"/>
+<text x="1380" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">C</text>
+<circle cx="1410" cy="790" r="5" fill="#ffd700" stroke="#333"/>
+<text x="1420" y="794.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">A</text>
+<circle cx="1350" cy="885" r="5" fill="#ffd700" stroke="#333"/>
+<text x="1360" y="889.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">S1</text>
+<circle cx="1395" cy="885" r="5" fill="#ffd700" stroke="#333"/>
+<text x="1405" y="889.5" font-size="12" text-anchor="start" font-weight="bold" fill="#222222">S2</text>
+<polyline points="1370,790 1370,760" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1370" cy="790" r="4" fill="#333333"/>
+<circle cx="1370" cy="760" r="4" fill="#333333"/>
+<rect x="1354" y="742" width="31" height="18" rx="9" fill="#333333"/>
+<text x="1370.0" y="755.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
+<polyline points="1330,790 1330,734" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1330" cy="790" r="4" fill="#2ca02c"/>
+<circle cx="1330" cy="734" r="4" fill="#2ca02c"/>
+<rect x="1318" y="716" width="24" height="18" rx="9" fill="#2ca02c"/>
+<text x="1330.0" y="729.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G5</text>
+<polyline points="1410,790 1410,708" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1410" cy="790" r="4" fill="#2ca02c"/>
+<circle cx="1410" cy="708" r="4" fill="#2ca02c"/>
+<rect x="1398" y="690" width="24" height="18" rx="9" fill="#2ca02c"/>
+<text x="1410.0" y="703.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G4</text>
+<polyline points="1350,885 1350,899" fill="none" stroke="#2ca02c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1350" cy="885" r="4" fill="#2ca02c"/>
+<circle cx="1350" cy="899" r="4" fill="#2ca02c"/>
+<rect x="1334" y="899" width="31" height="18" rx="9" fill="#2ca02c"/>
+<text x="1350.0" y="912.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">G10</text>
+<polyline points="1395,885 1395,899" fill="none" stroke="#333333" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1395" cy="885" r="4" fill="#333333"/>
+<circle cx="1395" cy="899" r="4" fill="#333333"/>
+<rect x="1379" y="899" width="31" height="18" rx="9" fill="#333333"/>
+<text x="1395.0" y="912.5" font-size="12" text-anchor="middle" font-weight="bold" fill="#ffffff">GND</text>
+<text x="850" y="947" font-size="11" text-anchor="start" font-weight="normal" fill="#555">Encoders: A = CLK, B = DT, C (middle pin) = GND. Push switch: one pin to the GPIO, the other to GND.</text>
+<text x="850" y="962" font-size="11" text-anchor="start" font-weight="normal" fill="#555">No resistors needed (internal pull-ups). Solder short wires to the pins: the lugs don't fit a breadboard.</text>
 <polyline points="740,556 815,556 815,1010 1545,1010 1545,646 1260,646" fill="none" stroke="#17becf" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="740" cy="556" r="4" fill="#17becf"/>
 <circle cx="1260" cy="646" r="4" fill="#17becf"/>

@@ -70,19 +70,19 @@ Pins to leave alone: GPIO 0, 2, 5, 12 and 15 (they decide how the chip boots), 6
 | 8 | OLED SDA | Strapping pin, held high by the I2C pull-ups |
 | 9 | OLED SCK | Strapping pin (BOOT button) |
 | 3V3, GND | OLED VDD, GND | |
-| 0 | Encoder 1 A (CLK) | Encoder 1: temperature, mode |
-| 1 | Encoder 1 B (DT) | |
-| 3 | Encoder 1 push (SW) | |
-| 4 | Encoder 2 A (CLK) | Encoder 2: humidity, menu |
-| 5 | Encoder 2 B (DT) | |
-| 10 | Encoder 2 push (SW) | |
-| GND | Encoder common (and the switch's other side) | Internal pull-ups are used |
+| 0 | Encoder 1 pin A | Encoder 1: temperature, mode |
+| 1 | Encoder 1 pin B | |
+| 3 | Encoder 1 switch, one pin | |
+| 4 | Encoder 2 pin A | Encoder 2: humidity, menu |
+| 5 | Encoder 2 pin B | |
+| 10 | Encoder 2 switch, one pin | |
+| GND | Both encoders: pin C (middle) and the other switch pin | Internal pull-ups are used |
 | 21 | Mainboard RX2 (GPIO 16) | Link |
 | 20 | Mainboard TX2 (GPIO 17) | |
 | 7 | MAX485 DE + /RE (when RS-485 is fitted) | |
 | 5V, GND | Mainboard VIN, GND (in the link cable) | |
 
-If your encoders are on a module with a "+" pin (such as the KY-040), connect "+" to **3V3**, not 5 V. GPIO 18/19 are the USB port. GPIO 2 and 6 are spare.
+The encoders are bare EC11-type parts with no breakout board. Each has A, C and B on one side (C, the middle pin, is the common) and the two push-switch pins on the other side. No resistors are needed: the firmware uses the C3's internal pull-ups. If the wires are long or the readings jumpy, add 10 kΩ from A and B to 3V3 and 10 nF from A and B to GND. GPIO 18/19 are the USB port. GPIO 2 and 6 are spare.
 
 ## Link cable
 

@@ -61,16 +61,16 @@ The SuperMini has GPIO 0 to 10, 20 and 21 on its pins. USB (programming and seri
 | OLED SCK (I2C clock) | 9 | As above. Do not hold it low at power-up, or the chip enters download mode |
 | Encoder 1 A | 0 | |
 | Encoder 1 B | 1 | |
-| Encoder 1 push | 3 | |
+| Encoder 1 push switch | 3 | Other switch pin to GND |
 | Encoder 2 A | 4 | |
 | Encoder 2 B | 5 | |
-| Encoder 2 push | 10 | |
+| Encoder 2 push switch | 10 | Other switch pin to GND |
 | Link TX (to Mainboard RX) | 21 | UART1 |
 | Link RX (from Mainboard TX) | 20 | UART1 |
 | RS-485 driver enable (MAX485 DE + /RE) | 7 | As on the Mainboard |
 | Spare | 2, 6 | GPIO 2 is a strapping pin |
 
-The encoder pins use the internal pull-ups, with the encoder common pin to GND. On a module with a "+" pin (such as the KY-040), connect "+" to 3V3, not 5 V. GPIO 20 and 21 are also the chip's boot-message UART, so the Mainboard sees some noise when the Controller resets. The link's CRC throws it away.
+The encoders are bare EC11-type parts with no breakout board. Each has A, C and B on one side (C, the middle pin, is the common) and the two push-switch pins on the other side. No resistors are needed: the firmware uses the C3's internal pull-ups. If the wires are long or the readings jumpy, add 10 kΩ from A and B to 3V3 and 10 nF from A and B to GND. GPIO 20 and 21 are also the chip's boot-message UART, so the Mainboard sees some noise when the Controller resets. The link's CRC throws it away.
 
 ### Display
 

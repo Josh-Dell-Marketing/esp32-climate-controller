@@ -16,7 +16,7 @@ The diagram is `docs/bench-wiring.svg`, made by `tools/make_bench_diagram.py`. O
 | 4-relay board (5 V coils, opto-isolated) | |
 | AHT20 + BMP280 board | |
 | 1.3" I2C OLED (DST-013) | Pins VDD, GND, SCK, SDA |
-| 2 rotary encoders with push switch | KY-040 style modules, or bare EC11 |
+| 2 rotary encoders with push switch | Bare EC11-type encoders, no breakout board. The mounting lugs don't fit a breadboard, so solder short wires to the pins (or mount them on a small piece of stripboard) |
 | PWM to 0-10 V converter | Optional on the bench. Needs its own supply, often 12-24 V |
 | 10 kΩ, 1 kΩ resistors, 10 nF capacitor | For the tach input. Optional until the fan is connected |
 | Jumper wires, 2 USB cables | Use **data** cables: some cheap cables only carry power |
@@ -71,16 +71,16 @@ Tick each wire off as you fit it. "G26" means GPIO 26.
 | GND rail | OLED GND | black |
 | G9 | OLED SCK | yellow |
 | G8 | OLED SDA | blue |
-| G0 | Encoder 1 CLK (A) | green |
-| G1 | Encoder 1 DT (B) | green |
-| G3 | Encoder 1 SW | green |
-| G4 | Encoder 2 CLK (A) | green |
-| G5 | Encoder 2 DT (B) | green |
-| G10 | Encoder 2 SW | green |
-| GND rail | Both encoders' GND | black |
-| 3V3 rail | Both encoders' "+" (modules only) | orange |
+| G0 | Encoder 1 pin A | green |
+| G1 | Encoder 1 pin B | green |
+| G3 | Encoder 1 switch pin S1 | green |
+| GND rail | Encoder 1 pin C (middle) and switch pin S2 | black |
+| G4 | Encoder 2 pin A | green |
+| G5 | Encoder 2 pin B | green |
+| G10 | Encoder 2 switch pin S1 | green |
+| GND rail | Encoder 2 pin C (middle) and switch pin S2 | black |
 
-**Encoders:** on a KY-040 style module, connect "+" to **3V3**, never 5 V. A bare EC11 encoder has no "+": A is CLK, B is DT, the middle pin C goes to GND, and one switch pin goes to SW and the other to GND.
+**Encoders:** each bare encoder has three pins on one side (A, C, B, with C the middle one) and two pins on the other side (the push switch, S1 and S2: either way round). Nothing goes to 3V3 and no resistors are needed: the firmware turns on the C3's internal pull-ups. If an encoder counts backwards, swap its A and B wires, or set `ENC1_REVERSE` / `ENC2_REVERSE` in `src/controller/config.h`. If the wires are long or the readings jumpy, add 10 kΩ from A and B to 3V3 and 10 nF from A and B to GND.
 
 ### Between the two breadboards
 
@@ -106,17 +106,17 @@ G4 (Mainboard) and G7 (Controller) stay unconnected until the RS-485 modules are
 
 ### 2. Get the code
 
-The code is on the branch `claude/youthful-hypatia-n9k5yy` of the GitHub repository, until it is merged into the main branch.
+The code is on the `main` branch of the GitHub repository.
 
 - **With Git** (from git-scm.com), in PowerShell:
 
   ```bash
-  git clone -b claude/youthful-hypatia-n9k5yy https://github.com/josh-dell-marketing/esp32-climate-controller.git
+  git clone https://github.com/Josh-Dell-Marketing/esp32-climate-controller.git
   ```
 
-- **With GitHub Desktop:** File → Clone repository, pick `esp32-climate-controller`, then choose the branch `claude/youthful-hypatia-n9k5yy` from the **Current branch** menu.
+- **With GitHub Desktop:** File → Clone repository, and pick `esp32-climate-controller`.
 
-- **As a ZIP:** on GitHub, switch to that branch, then **Code → Download ZIP**, and unzip it. A short path with no spaces is safest, for example `C:\projects\esp32-climate-controller`.
+- **As a ZIP:** on GitHub, **Code → Download ZIP**, and unzip it. A short path with no spaces is safest, for example `C:\projects\esp32-climate-controller`.
 
 ### 3. Open the project
 

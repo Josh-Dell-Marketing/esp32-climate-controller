@@ -13,7 +13,9 @@ constexpr uint8_t OLED_SCL_PIN = 9;  // "SCK" on the display. Strapping pin (BOO
 // #define OLED_SSD1306
 
 // ---------------------------------------------------------------------------
-// Rotary encoders (common pin to GND, internal pull-ups)
+// Rotary encoders: bare EC11-type, no breakout. Pin C (middle) and one
+// switch pin to GND; A, B and the other switch pin to the GPIOs below.
+// Internal pull-ups are used, so no resistors are needed.
 // ---------------------------------------------------------------------------
 constexpr uint8_t ENC1_A_PIN = 0;
 constexpr uint8_t ENC1_B_PIN = 1;
@@ -21,7 +23,8 @@ constexpr uint8_t ENC1_SW_PIN = 3;
 constexpr uint8_t ENC2_A_PIN = 4;
 constexpr uint8_t ENC2_B_PIN = 5;
 constexpr uint8_t ENC2_SW_PIN = 10;
-// Quadrature steps per click. Most encoders (e.g. KY-040, EC11) give 4.
+// Quadrature steps per click. 4 for the common EC11 with 20 clicks and 20
+// pulses per turn; 2 for the kind with 30 clicks and 15 pulses.
 // If one click moves the value by 2, set 2. If you need 2 clicks for 1 step, set 4.
 constexpr uint8_t ENC_STEPS_PER_DETENT = 4;
 // Set true if turning clockwise lowers the value.
