@@ -154,7 +154,7 @@ The code is on the branch `claude/youthful-hypatia-n9k5yy` of the GitHub reposit
 2. In Device Manager a new port appears, for example `USB Serial Device (COM7)`.
 3. In PlatformIO: **controller → General → Upload**.
 4. If it cannot connect: hold the SuperMini's **BOOT** button, tap **RESET**, let go of BOOT, and click Upload again. After the upload, press **RESET** to start the new firmware. (The COM port number can change while it is in download mode.)
-5. The OLED shows "Climate Controller", then the home screen, or **NO LINK TO MAINBOARD** if the Mainboard is not running or the link is not wired.
+5. The OLED shows "Cellar Scene", then the home screen, or **NO LINK TO MAINBOARD** if the Mainboard is not running or the link is not wired.
 6. **controller → General → Monitor** shows `=== Climate controller: Controller ===` and `[link] Mainboard connected` once the link works.
 
 ### 7. With both boards plugged in
@@ -194,11 +194,11 @@ Do these in order. Use the Mainboard's serial monitor (type `help` for the list)
 
 1. **Sensor:** type `status`. You should see a temperature and humidity. Breathe on the sensor: the humidity rises.
 2. **No fan yet?** Type `set fanfaultrpm 0`. Otherwise a fan fault appears 25 s after the fan relay turns on.
-3. **Link and display:** the Controller's home screen shows the same temperature and humidity.
-4. **Encoders:** turn encoder 1: the temperature set point changes (shown inverted until the Mainboard accepts it). Turn encoder 2: the humidity set point changes. If a knob works backwards, set `ENC1_REVERSE` / `ENC2_REVERSE` in `src/controller/config.h`. If one click moves two steps, or two clicks move one step, change `ENC_STEPS_PER_DETENT`.
-5. **Relays:** push encoder 1 until the mode shows **Manual**. Long-push encoder 2 for the menu, and switch each "Man:" item on and off with encoder 1. Each relay should click and its LED light. From the serial monitor: `mode manual`, then `relay 1 on`, `relay 1 off`, and so on.
+3. **Link and display:** the Controller's home screen shows the same temperature and humidity, in large text, with the running loads along the bottom.
+4. **Encoders:** turn encoder 1: the temperature set point changes, and both set points appear (the one being changed is inverted until the Mainboard accepts it). Turn encoder 2: the humidity set point changes. A short push on either switch shows both set points; push again to go back. If a knob works backwards, set `ENC1_REVERSE` / `ENC2_REVERSE` in `src/controller/config.h`. If one click moves two steps, or two clicks move one step, change `ENC_STEPS_PER_DETENT`.
+5. **Relays:** from the serial monitor type `mode manual`, then `relay 1 on`, `relay 1 off`, and so on. Each relay should click and its LED light. The Controller does not offer Manual mode.
 6. **0-10 V output (if wired):** with the fan relay on, the multimeter reads about 10 V. Set the fan speed to 50 % in the menu (or `set fanspeed 50`): it reads about 5 V. With the fan relay off it reads 0 V. If the readings are off, adjust `FAN_PWM_DUTY_AT_0V` and `FAN_PWM_DUTY_AT_10V` in `src/mainboard/config.h`.
 7. **Control rules:** run the test list in `PLAN.md` section 4 with the simulated sensor (`sensor sim`, then `temp 22.6`, `hum 54` and so on, or the Sim items in the Controller's menu). Set `set compminoff 0` and `set compminon 0` so you don't have to wait for the compressor timers.
 8. **Link loss:** pull the TX or RX wire. Within 5 s the Controller shows NO LINK TO MAINBOARD, and the Mainboard carries on. Put it back: the Controller recovers.
 
-Finish with `mode off`, and set the compressor times back (`set compminoff 180`, `set compminon 60`).
+Finish with `mode off`, and set the compressor times back (`set compminoff 180`, `set compminon 60`). In Off mode the Controller shows **Off** and the display goes dark after 10 s; turn a knob or push a switch to wake it.

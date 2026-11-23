@@ -31,6 +31,8 @@ constexpr bool ENC2_REVERSE = false;
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 constexpr uint32_t LONG_PRESS_MS = 800;
 constexpr uint32_t EDIT_SETTLE_MS = 1000;  // send a change once the knob has been still this long
+constexpr uint32_t SETPOINT_TIMEOUT_MS = 5000;  // both set points stay up this long after the last input
+constexpr uint32_t OFF_SLEEP_MS = 10000;  // in Off mode the display goes dark after this long without input
 constexpr uint32_t MENU_TIMEOUT_MS = 60000;
 
 // ---------------------------------------------------------------------------

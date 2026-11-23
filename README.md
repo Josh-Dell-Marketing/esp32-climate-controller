@@ -70,12 +70,12 @@ Pins to leave alone: GPIO 0, 2, 5, 12 and 15 (they decide how the chip boots), 6
 | 8 | OLED SDA | Strapping pin, held high by the I2C pull-ups |
 | 9 | OLED SCK | Strapping pin (BOOT button) |
 | 3V3, GND | OLED VDD, GND | |
-| 0 | Encoder 1 A (CLK) | Encoder 1: temperature, mode |
+| 0 | Encoder 1 A (CLK) | Encoder 1: temperature |
 | 1 | Encoder 1 B (DT) | |
-| 3 | Encoder 1 push (SW) | |
+| 3 | Encoder 1 push (SW) | Show both set points |
 | 4 | Encoder 2 A (CLK) | Encoder 2: humidity, menu |
 | 5 | Encoder 2 B (DT) | |
-| 10 | Encoder 2 push (SW) | |
+| 10 | Encoder 2 push (SW) | Show both set points; long push opens the menu |
 | GND | Encoder common (and the switch's other side) | Internal pull-ups are used |
 | 21 | Mainboard RX2 (GPIO 16) | Link |
 | 20 | Mainboard TX2 (GPIO 17) | |
@@ -116,22 +116,24 @@ The WROOM-32 DevKit needs a CP210x or CH340 USB driver on Windows, depending on 
 
 ## Using the Controller
 
-**Home screen:** temperature and humidity (large), the set points, the mode, the loads that are running, and a bottom line with the fan speed and RPM, the pressure, or a fault.
+**Home screen:** the temperature (in °C) and humidity in large text, with the loads that are running along the bottom.
 
 | Control | What it does |
 |---|---|
 | Turn encoder 1 | Temperature set point (0.1 °C steps) |
-| Push encoder 1 | Next mode: Off, Auto, Manual |
 | Turn encoder 2 | Humidity set point (1 % steps) |
+| Short-push either encoder | Show both set points; push again to go back |
 | Long-push encoder 2 | Settings menu |
 
-A value you are changing is shown inverted. It is sent to the Mainboard once the knob has been still for 1 s, and goes back to normal when the Mainboard accepts it.
+Turning either knob also shows both set points, so you can see the other one while you adjust it. They stay up for 5 s after the last turn or push, and while a change is on its way to the Mainboard. A push while they are up goes straight back to the main screen. A value you are changing is shown inverted. It is sent to the Mainboard once the knob has been still for 1 s, and goes back to normal when the Mainboard accepts it.
+
+**Off mode:** the home screen shows **Off** in large letters. After 10 s without input the display goes dark (a fault keeps it lit); a turn or a push wakes it again, and a long push on encoder 2 opens the menu straight away. A new fault or a lost link also brings the display back.
 
 **Settings menu:** turn encoder 2 to choose an item, and turn encoder 1 to change it. Push either encoder on **Clear fan fault** or **Exit**. Long-push encoder 2 to go back, or leave it alone for 60 s. The items are:
 
+- Power: Off or On (On is Auto mode). Manual mode is only available over the Mainboard's serial link.
 - Bands and the fan settings: fan mode, speed, run-on, and the fan fault RPM (0 turns the check off), spin-up and delay.
 - Compressor times and sensor offsets.
-- The manual relay switches (only shown in Manual mode).
 - Real or simulated sensor. In Sim, the simulated temperature, humidity, "room reacts" and sensor fault are shown too.
 
 **Faults:** SENSOR FAULT and FAN FAULT take over the screen until you push either encoder. They then stay on the bottom line while they last. A fan fault is latched: clear it from the menu once the fan is working again. If the Controller hears nothing from the Mainboard for 5 s it shows **NO LINK TO MAINBOARD**. The Mainboard keeps controlling with its saved settings.

@@ -3,7 +3,7 @@
 A temperature and humidity controller for a small climate unit. It uses two ESP32 boards, joined by a wire:
 
 - **Mainboard** (ESP32 NodeMCU WROOM-32 DevKit) does all the control. It reads the AHT20 + BMP280 sensor board, switches the 4 relays (fan, heater, humidifier, compressor), sets the fan speed through a PWM to 0-10 V converter, and reads the fan's tach output. It holds a temperature set point and a humidity set point, and keeps the settings in its flash.
-- **Controller** (ESP32-C3 SuperMini) is the user interface. It drives a DST-013 OLED display and reads two rotary encoders with push switches. It shows the measured temperature and humidity, the mode, what is running, and any fault. Set point changes, mode changes and configuration changes are made on the encoders and sent to the Mainboard as commands.
+- **Controller** (ESP32-C3 SuperMini) is the user interface. It drives a DST-013 OLED display and reads two rotary encoders with push switches. It shows the measured temperature and humidity, and what is running. Set point changes, the Off/On power state and configuration changes are made on the encoders and sent to the Mainboard as commands.
 
 For testing there are 2 encoders. The final version will use one concentric (dual-shaft) rotary encoder.
 
@@ -76,15 +76,17 @@ The encoder pins use the internal pull-ups, with the encoder common pin to GND. 
 
 - **DST-013**: a 1.3-inch 128 × 64 monochrome OLED on I2C, with pins VDD, GND, SCK and SDA. VDD goes to 3V3, SDA to GPIO 8 and SCK to GPIO 9.
 - The firmware uses U8g2 (`olikraus/U8g2`) and expects an SH1106 driver, which most 1.3-inch OLEDs have. If the picture is shifted by 2 pixels or garbled, it is an SSD1306: turn on `OLED_SSD1306` in `src/controller/config.h`.
-- It shows: measured temperature and humidity, set points, mode, which loads are running, the compressor rest countdown, the fan speed and RPM (or the pressure), and fault messages.
+- It shows: the measured temperature (in °C) and humidity in large text, with the loads that are running along the bottom. The set points are shown for 5 s when a knob is turned or an encoder switch is pushed, and fault messages take over the screen.
+- In Off mode it shows **Off** in large letters, then sleeps (the display goes dark) after 10 s without input; a fault keeps it lit. Any turn or push wakes it; a long push on encoder 2 opens the menu straight away. A new fault or a lost link wakes it too.
 
 ### Encoders
 
 As built (the layout is still open to change, see section 5):
 
-- **Encoder 1:** turn to change the temperature set point (0.1 °C a click). Push for the next mode (Off, Auto, Manual).
-- **Encoder 2:** turn to change the humidity set point (1 % a click). Long push (0.8 s) to open the settings menu.
-- **Settings menu:** encoder 2 picks an item and encoder 1 changes its value. A push on either runs an action ("Clear fan fault", "Exit"). A long push on encoder 2, or 60 s without input, goes back to the home screen. The manual relay switches only appear in Manual mode, and the simulated sensor values only when the simulated sensor is in use.
+- **Encoder 1:** turn to change the temperature set point (0.1 °C a click).
+- **Encoder 2:** turn to change the humidity set point (1 % a click). A long push (0.8 s) opens the settings menu.
+- **Set points:** a turn on either knob, or a short push on either switch, shows both set points for 5 s. They also stay up while a change is on its way to the Mainboard. A push while they are up goes straight back to the home screen.
+- **Settings menu:** encoder 2 picks an item and encoder 1 changes its value. A push on either runs an action ("Clear fan fault", "Exit"). A long push on encoder 2, or 60 s without input, goes back to the home screen. Power (Off/On) is set here; this Controller does not offer Manual mode. The simulated sensor values only appear when the simulated sensor is in use.
 - **Fault screen:** a push on either encoder acknowledges it.
 - With the final concentric encoder, the outer shaft does the job of encoder 1 and the inner shaft (with its push switch) the job of encoder 2.
 
@@ -167,7 +169,7 @@ The band stops the relays switching on and off rapidly around the set point. Eac
 
 - **Off:** everything stops. The fan still does its run-on.
 - **Auto:** the rules above.
-- **Manual:** you switch each relay yourself from the Controller's menu, to test the wiring. The fan rule and the compressor minimum off time still apply.
+- **Manual:** you switch each relay yourself over the Mainboard's serial link, to test the wiring. This mode is not offered on the Controller. The fan rule and the compressor minimum off time still apply.
 
 The mode and the settings are saved on the Mainboard, so after a power cut the unit returns to its last mode.
 
@@ -234,9 +236,9 @@ If the fan tach output drops below 6 pulses/second the system will de-energise a
 - [x] Build env for the Controller (`pio run -e controller`).
 - [x] Display with U8g2, SH1106 by default, SSD1306 selectable in `config.h`.
 - [x] Read both encoders (interrupts, full quadrature decode) and their push switches, with debouncing and long press.
-- [x] Home screen: temperature, humidity, set points, mode, running loads, compressor countdown, fan speed and RPM.
-- [x] Set point and mode changes on the encoders, sent to the Mainboard.
-- [x] Settings menu: bands, fan mode, fan speed, run-on time, compressor times, fan fault settings, sensor offsets, real or simulated sensor, manual relay switches.
+- [x] Home screen: the temperature (in °C) and humidity in large text, with the running loads along the bottom. In Off mode it shows Off and then sleeps until an encoder is touched.
+- [x] Set point changes on the encoders, sent to the Mainboard, with both set points shown for 5 s after a turn or push.
+- [x] Settings menu: power (Off/On), bands, fan mode, fan speed, run-on time, compressor times, fan fault settings, sensor offsets, real or simulated sensor.
 - [x] Fault messages as in section 2, and "clear fan fault".
 - [x] Link: Controller side of the protocol, with the 5 s link timeout.
 - [ ] You: flash the Controller, check the display driver, the encoder directions and steps per click (`config.h`), and run the section 4 test list from the Controller.
@@ -279,7 +281,7 @@ Use the simulated sensor, and set the compressor minimum off and run times to 0 
 5. T 22.0, RH 46: the humidifier and fan come on. RH 50: the humidifier stops.
 6. T 22.0, RH 54: the compressor, heater (reheat) and fan come on. T 22.6: the heater stops and the compressor keeps running. T 22.0: the heater comes back on. RH 50: the compressor and heater stop, and the fan runs on.
 7. Turn on sensor fault: the compressor, heater and humidifier stop. The display shows SENSOR FAULT.
-8. Set the compressor minimum off time back to 180 s. Make the compressor stop, then start it again: the display counts down before it restarts.
+8. Set the compressor minimum off time back to 180 s. Make the compressor stop, then start it again: `status` shows the rest time counting down before it restarts.
 9. With the fan running, stop it turning (disconnect the tach, or hold the input low): after the spin-up allowance and delay, the heater, humidifier and compressor stop and the display shows FAN FAULT. Reconnect it and clear the fault on the Controller: normal control resumes.
 10. Unplug the link cable: the Controller shows NO LINK TO MAINBOARD within 5 s, and the Mainboard keeps controlling. Plug it back in: the display recovers and shows the Mainboard's settings.
 11. Change a set point on the Controller and power-cycle the Mainboard: the new set point is kept.
@@ -293,6 +295,5 @@ Use the simulated sensor, and set the compressor minimum off and run times to 0 
 5. Fan speed: is one fixed speed setting enough, or should the speed depend on the demand (for example lower when dehumidifying)? Is there a minimum speed the fan needs?
 6. Fan fault: is the proposed behaviour right (other loads stop, fan stays on, latched until cleared)? What RPM does the fan reach at full speed, so the threshold can be set sensibly?
 7. With no web page, should the Mainboard get WiFi back only for over-the-air firmware updates, or stay USB-only?
-8. Is the encoder layout (encoder 1 for temperature and mode, encoder 2 for humidity and the menu) what you want?
 
 Answered: the display is a 1.3-inch I2C OLED (VDD, GND, SCK, SDA) on GPIO 8/9. The link is plain UART for now, with MAX485 RS-485 modules later for a ~10 m cable. The proposed Mainboard pin map is accepted.

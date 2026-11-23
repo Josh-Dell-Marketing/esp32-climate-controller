@@ -5,10 +5,12 @@
 // the serial link (include/link_protocol.h), and is shown as accepted only
 // once the Mainboard has acknowledged it.
 //
-// Home screen
+// Home screen: the readings in large text, with the loads that are running
+// along the bottom. In Off mode it shows "Off", then the display goes dark;
+// any encoder action wakes it again.
 //   Encoder 1 turn      temperature set point
-//   Encoder 1 push      next mode (Off -> Auto -> Manual)
 //   Encoder 2 turn      humidity set point
+//   Either push         show both set points; push again to go back
 //   Encoder 2 long push settings menu
 // Settings menu
 //   Encoder 2 turn      choose an item        Encoder 1 turn   change its value
@@ -97,9 +99,11 @@ void queueChange(uint8_t item, int16_t value, uint32_t now, uint32_t settleMs) {
 void stepItem(uint8_t item, int detents, uint32_t now) {
   if (detents == 0 || item >= IT_COUNT) return;
   const LinkItemInfo &info = linkItemInfo(item);
+  // This Controller offers Power Off/On only, not Manual mode.
+  const int16_t max = item == IT_MODE ? 1 : info.max;
   int32_t v = shownValue(item) + (int32_t)detents * info.step;
   if (v < info.min) v = info.min;
-  if (v > info.max) v = info.max;
+  if (v > max) v = max;
   queueChange(item, (int16_t)v, now, EDIT_SETTLE_MS);
 }
 
@@ -190,12 +194,10 @@ void linkTick(uint32_t now) {
 // ---------------------------------------------------------------------------
 // Formatting
 // ---------------------------------------------------------------------------
-const char *MODE_NAMES[] = {"Off", "Auto", "Manual"};
-
 void formatValue(uint8_t item, int16_t v, char *out, size_t n) {
   const LinkItemInfo &info = linkItemInfo(item);
   switch (item) {
-    case IT_MODE: snprintf(out, n, "%s", MODE_NAMES[v % 3]); return;
+    case IT_MODE: snprintf(out, n, "%s", v ? "On" : "Off"); return;
     case IT_FAN_MODE: snprintf(out, n, "%s", v ? "Always on" : "Auto"); return;
     case IT_SENSOR_SOURCE: snprintf(out, n, "%s", v ? "Sim" : "Real"); return;
     case IT_FAN_FAULT_RPM:
@@ -215,27 +217,32 @@ enum class Screen : uint8_t { Home, Menu };
 Screen screen = Screen::Home;
 uint16_t ackedFaults = 0;  // fault bits the user has seen
 uint32_t lastInputMs = 0;
+uint32_t setpointsUntilMs = 0;  // both set points shown until this time
+bool setpointsHidden = false;   // a push can send them away again
+bool screenAsleep = false;      // the display is dark (Off mode only)
+
+// The set-point view stays up while a change is still on its way to the
+// Mainboard, so the user sees the value that was accepted.
+bool showSetpoints(uint32_t now) {
+  if (setpointsHidden) return false;
+  return (int32_t)(now - setpointsUntilMs) < 0 || pending[IT_TEMP_SET].active || pending[IT_HUM_SET].active;
+}
 
 // Settings menu: links items, plus two actions.
 constexpr uint8_t ACT_CLEAR = 200, ACT_EXIT = 201;
 const uint8_t MENU_ALL[] = {
-    IT_TEMP_BAND, IT_HUM_BAND, IT_FAN_MODE, IT_FAN_SPEED, IT_FAN_RUN_ON, IT_COMP_MIN_OFF, IT_COMP_MIN_ON,
-    IT_FAN_FAULT_RPM, IT_FAN_SPINUP, IT_FAN_FAULT_DELAY, IT_TEMP_OFFSET, IT_HUM_OFFSET,
-    IT_MANUAL_FAN, IT_MANUAL_HEATER, IT_MANUAL_HUMIDIFIER, IT_MANUAL_COMPRESSOR,
-    IT_SENSOR_SOURCE, IT_SIM_TEMP, IT_SIM_HUM, IT_SIM_REACT, IT_SIM_FAULT,
-    ACT_CLEAR, ACT_EXIT};
+    IT_MODE, IT_TEMP_BAND, IT_HUM_BAND, IT_FAN_MODE, IT_FAN_SPEED, IT_FAN_RUN_ON, IT_COMP_MIN_OFF,
+    IT_COMP_MIN_ON, IT_FAN_FAULT_RPM, IT_FAN_SPINUP, IT_FAN_FAULT_DELAY, IT_TEMP_OFFSET, IT_HUM_OFFSET,
+    IT_SENSOR_SOURCE, IT_SIM_TEMP, IT_SIM_HUM, IT_SIM_REACT, IT_SIM_FAULT, ACT_CLEAR, ACT_EXIT};
 uint8_t menuItems[sizeof(MENU_ALL)];
 uint8_t menuCount = 0, menuSel = 0, menuTop = 0;
 
-// Manual switches only appear in Manual mode, the simulation values only
-// while the simulated sensor is in use.
+// The simulated sensor values only appear while the simulated sensor is in use.
 void buildMenu() {
-  const bool manual = shownValue(IT_MODE) == 2;
   const bool sim = shownValue(IT_SENSOR_SOURCE) == 1;
   const uint8_t selected = menuCount ? menuItems[menuSel] : MENU_ALL[0];
   menuCount = 0;
   for (uint8_t it : MENU_ALL) {
-    if (it >= IT_MANUAL_FAN && it <= IT_MANUAL_COMPRESSOR && !manual) continue;
     if (it >= IT_SIM_TEMP && it <= IT_SIM_FAULT && !sim) continue;
     menuItems[menuCount++] = it;
   }
@@ -279,80 +286,77 @@ void drawFault(uint16_t faults) {
   drawCentered("Push to continue", 60);
 }
 
+void drawRelays(int y) {
+  static const char *NAMES[4] = {"FAN", "HEAT", "HUM", "COMP"};
+  if (!st.relays) {
+    oled.drawUTF8(0, y, "Idle");
+    return;
+  }
+  int x = 0;
+  for (uint8_t i = 0; i < 4; i++) {
+    if (!(st.relays & (1 << i))) continue;
+    const int w = oled.getUTF8Width(NAMES[i]);
+    oled.drawBox(x, y - 9, w + 3, 11);
+    oled.setDrawColor(0);
+    oled.drawUTF8(x + 1, y, NAMES[i]);
+    oled.setDrawColor(1);
+    x += w + 6;
+  }
+}
+
 void drawHome(uint32_t now) {
   char line[32];
   const bool valid = st.flags & FL_READING_VALID;
 
   // Measured values, large
-  oled.setFont(u8g2_font_logisoso16_tf);
-  if (valid) snprintf(line, sizeof(line), "%.1f\xC2\xB0", st.temp10 / 10.0f);
-  else snprintf(line, sizeof(line), "--.-\xC2\xB0");
-  oled.drawUTF8(0, 17, line);
+  oled.setFont(u8g2_font_logisoso24_tf);
+  if (valid) snprintf(line, sizeof(line), "%.1f\xC2\xB0" "C", st.temp10 / 10.0f);
+  else snprintf(line, sizeof(line), "--.-\xC2\xB0" "C");
+  drawCentered(line, 26);
   if (valid) snprintf(line, sizeof(line), "%.0f%%", st.hum10 / 10.0f);
   else snprintf(line, sizeof(line), "--%%");
-  oled.drawUTF8(127 - oled.getUTF8Width(line), 17, line);
+  drawCentered(line, 52);
 
+  // Bottom line: a toast, a fault that has been acknowledged, or the loads
+  // that are running now.
   oled.setFont(u8g2_font_6x10_tf);
+  if (now < toastUntil) oled.drawUTF8(0, 62, toast);
+  else if (st.flags & FL_FAN_FAULT) oled.drawUTF8(0, 62, "FAN FAULT");
+  else if (st.flags & FL_SENSOR_FAULT) oled.drawUTF8(0, 62, "SENSOR FAULT");
+  else drawRelays(62);
+}
 
-  // Set points. A value being changed is shown inverted until the Mainboard accepts it.
+// A set point, centred and inverted while the Mainboard has not accepted it.
+void drawSetValue(uint8_t item, const char *s, int y) {
+  oled.setFont(u8g2_font_logisoso20_tf);
+  const int w = oled.getUTF8Width(s);
+  const int x = (128 - w) / 2;
+  if (pending[item].active) {
+    oled.drawBox(x - 1, y - 22, w + 2, 24);
+    oled.setDrawColor(0);
+  }
+  oled.drawUTF8(x, y, s);
+  oled.setDrawColor(1);
+}
+
+void drawSetpoints() {
   char t[12], h[12];
+  oled.setFont(u8g2_font_6x10_tf);
+  drawCentered("SET POINTS", 9);
   formatValue(IT_TEMP_SET, shownValue(IT_TEMP_SET), t, sizeof(t));
   formatValue(IT_HUM_SET, shownValue(IT_HUM_SET), h, sizeof(h));
-  oled.drawUTF8(0, 30, "Set");
-  int x = 24;
-  oled.setDrawColor(1);
-  if (pending[IT_TEMP_SET].active) { oled.drawBox(x - 1, 21, oled.getUTF8Width(t) + 2, 11); oled.setDrawColor(0); }
-  oled.drawUTF8(x, 30, t);
-  oled.setDrawColor(1);
-  x = 127 - oled.getUTF8Width(h);
-  if (pending[IT_HUM_SET].active) { oled.drawBox(x - 1, 21, oled.getUTF8Width(h) + 2, 11); oled.setDrawColor(0); }
-  oled.drawUTF8(x, 30, h);
-  oled.setDrawColor(1);
+  drawSetValue(IT_TEMP_SET, t, 34);
+  drawSetValue(IT_HUM_SET, h, 58);
+}
 
-  // Mode, sensor source, compressor countdown
-  const int16_t mode = shownValue(IT_MODE);
-  snprintf(line, sizeof(line), "%s%s", MODE_NAMES[mode % 3], pending[IT_MODE].active ? "?" : "");
-  if (pending[IT_MODE].active) {
-    oled.drawBox(0, 33, oled.getUTF8Width(line) + 2, 11);
-    oled.setDrawColor(0);
-  }
-  oled.drawUTF8(1, 42, line);
-  oled.setDrawColor(1);
-  if (st.compRestLeftSec && (st.flags & FL_COMP_WAITING)) {
-    snprintf(line, sizeof(line), "COMP WAIT %u:%02u", st.compRestLeftSec / 60, st.compRestLeftSec % 60);
-    oled.drawUTF8(127 - oled.getUTF8Width(line), 42, line);
-  } else if (st.flags & FL_SIM_SENSOR) {
-    oled.drawUTF8(127 - oled.getUTF8Width("SIM"), 42, "SIM");
-  }
-
-  // What is running
-  static const char *NAMES[4] = {"FAN", "HEAT", "HUM", "COMP"};
-  x = 0;
-  if (!st.relays) oled.drawUTF8(0, 53, "Idle");
-  for (uint8_t i = 0; i < 4; i++) {
-    if (!(st.relays & (1 << i))) continue;
-    const int w = oled.getUTF8Width(NAMES[i]);
-    oled.drawBox(x, 44, w + 3, 11);
-    oled.setDrawColor(0);
-    oled.drawUTF8(x + 1, 53, NAMES[i]);
-    oled.setDrawColor(1);
-    x += w + 6;
-  }
-
-  // Bottom line: toast, faults, or fan speed
-  if (now < toastUntil) {
-    snprintf(line, sizeof(line), "%s", toast);
-  } else if (st.flags & (FL_FAN_FAULT | FL_SENSOR_FAULT)) {
-    snprintf(line, sizeof(line), "%s%s", (st.flags & FL_FAN_FAULT) ? "FAN FAULT " : "",
-             (st.flags & FL_SENSOR_FAULT) ? "SENSOR FAULT" : "");
-  } else if (st.relays & LB_FAN) {
-    snprintf(line, sizeof(line), "Fan %u%% %u rpm", st.fanCmdPct, st.fanRpm);
-  } else if (st.flags & FL_PRESSURE_VALID) {
-    snprintf(line, sizeof(line), "%.1f hPa", st.pressure10 / 10.0f);
-  } else {
-    line[0] = 0;
-  }
-  oled.drawUTF8(0, 64, line);
+// Off mode: just the word, until the display sleeps.
+void drawOff(uint32_t now) {
+  oled.setFont(u8g2_font_logisoso42_tf);
+  drawCentered("Off", 46);
+  oled.setFont(u8g2_font_6x10_tf);
+  if (now < toastUntil) oled.drawUTF8(0, 62, toast);
+  else if (st.flags & FL_FAN_FAULT) oled.drawUTF8(0, 62, "FAN FAULT");
+  else if (st.flags & FL_SENSOR_FAULT) oled.drawUTF8(0, 62, "SENSOR FAULT");
 }
 
 void drawMenu() {
@@ -377,7 +381,7 @@ void drawMenu() {
     } else if (it == ACT_EXIT) {
       oled.drawUTF8(1, y, "Exit");
     } else {
-      oled.drawUTF8(1, y, linkItemInfo(it).label);
+      oled.drawUTF8(1, y, it == IT_MODE ? "Power" : linkItemInfo(it).label);
       formatValue(it, shownValue(it), val, sizeof(val));
       if (pending[it].active) strlcat(val, "*", sizeof(val));
       oled.drawUTF8(127 - oled.getUTF8Width(val), y, val);
@@ -387,13 +391,35 @@ void drawMenu() {
 }
 
 void draw(uint32_t now) {
+  if (screenAsleep) return;
   oled.clearBuffer();
   const uint16_t faults = st.flags & (FL_FAN_FAULT | FL_SENSOR_FAULT);
   if (!linkUp(now)) drawNoLink();
   else if (faults & ~ackedFaults) drawFault(faults);
   else if (screen == Screen::Menu) drawMenu();
+  else if (showSetpoints(now)) drawSetpoints();
+  else if (shownValue(IT_MODE) == 0) drawOff(now);
   else drawHome(now);
   oled.sendBuffer();
+}
+
+// Only Off mode sleeps. A new fault or a lost link wakes the display.
+void updateSleep(uint32_t now) {
+  const uint16_t faults = st.flags & (FL_FAN_FAULT | FL_SENSOR_FAULT);
+  if (screenAsleep) {
+    if ((faults & ~ackedFaults) || !linkUp(now)) {
+      screenAsleep = false;
+      oled.setPowerSave(0);
+      lastInputMs = now;
+    }
+    return;
+  }
+  if (screen != Screen::Home || showSetpoints(now)) return;
+  if (!linkUp(now) || faults) return;
+  if (shownValue(IT_MODE) != 0) return;
+  if (now - lastInputMs < OFF_SLEEP_MS) return;
+  oled.setPowerSave(1);
+  screenAsleep = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -405,7 +431,16 @@ void handleInput(uint32_t now) {
   const Button::Event b1 = btn1.update(now);
   const Button::Event b2 = btn2.update(now);
   const bool any = d1 || d2 || b1 || b2;
-  if (any) lastInputMs = now;
+  if (any) {
+    lastInputMs = now;
+    if (screenAsleep) {
+      // Any action wakes the display. Only the long push on encoder 2
+      // (the menu) also does its usual job straight away.
+      screenAsleep = false;
+      oled.setPowerSave(0);
+      if (b2 != Button::LONG) return;
+    }
+  }
 
   if (!linkUp(now)) return;  // nothing to send changes to
 
@@ -418,9 +453,22 @@ void handleInput(uint32_t now) {
   }
 
   if (screen == Screen::Home) {
+    // A turn brings both set points up for a while; a push shows them, and
+    // another push goes straight back to the main screen.
+    if (b1 == Button::SHORT || b2 == Button::SHORT) {
+      if (showSetpoints(now)) {
+        setpointsHidden = true;
+        setpointsUntilMs = 0;
+      } else {
+        setpointsHidden = false;
+        setpointsUntilMs = now + SETPOINT_TIMEOUT_MS;
+      }
+    } else if (d1 || d2) {
+      setpointsHidden = false;
+      setpointsUntilMs = now + SETPOINT_TIMEOUT_MS;
+    }
     stepItem(IT_TEMP_SET, d1, now);
     stepItem(IT_HUM_SET, d2, now);
-    if (b1 == Button::SHORT) queueChange(IT_MODE, (shownValue(IT_MODE) + 1) % 3, now, EDIT_SETTLE_MS);
     if (b2 == Button::LONG) {
       screen = Screen::Menu;
       menuCount = 0;
@@ -459,8 +507,7 @@ void setup() {
   oled.begin();
   oled.clearBuffer();
   oled.setFont(u8g2_font_7x14B_tf);
-  drawCentered("Climate", 28);
-  drawCentered("Controller", 46);
+  drawCentered("Cellar Scene", 38);
   oled.sendBuffer();
 
   enc1.begin();
@@ -475,6 +522,7 @@ void loop() {
   const uint32_t now = millis();
   linkTick(now);
   handleInput(now);
+  updateSleep(now);
 
   static uint32_t lastDraw = 0;
   if (now - lastDraw >= 100) {
